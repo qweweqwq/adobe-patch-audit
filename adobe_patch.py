@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-genp-headless - audit and apply GenP patch definitions to Adobe binaries.
+adobe-patch-audit - audit and apply GenP patch definitions to Adobe binaries.
 
 The patch database is GenP's config.ini (hex patterns with '??' wildcards).
 This tool is the engine only: no GUI, no bundled binaries, no network.

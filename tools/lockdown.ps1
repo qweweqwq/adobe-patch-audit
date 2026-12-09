@@ -25,7 +25,12 @@
 param([switch]$Revert)
 
 $ErrorActionPreference = 'Stop'
-$marker   = '# --- genp-headless adobe block ---'
+# The block marker is a wire format: earlier releases already wrote it into
+# real hosts files. New installs get the current spelling, and -Revert strips
+# either, so a rename never leaves a block that cannot be removed.
+$marker        = '# --- adobe-patch-audit adobe block ---'
+$legacyMarkers = @('# --- genp-headless adobe block ---')
+$allMarkers    = @($marker) + $legacyMarkers
 $hosts    = Join-Path $env:SystemRoot 'System32\drivers\etc\hosts'
 $entries  = @(
     'genuine.adobe.com', 'genuine.adobe.io', 'ags.adobe.io', 'na1e.services.adobe.com',
@@ -49,7 +54,9 @@ function Get-HostsText {
 
 function Set-HostsBlock {
     $text = Get-HostsText
-    if ($text -match [regex]::Escape($marker)) { Write-Step 'hosts block already present'; return }
+    foreach ($m in $allMarkers) {
+        if ($text -match [regex]::Escape($m)) { Write-Step 'hosts block already present'; return }
+    }
     $block = "`r`n$marker`r`n" + (($entries | ForEach-Object { "0.0.0.0 $_" }) -join "`r`n") + "`r`n"
     [IO.File]::AppendAllText($hosts, $block)
     Write-Step "hosts: appended $($entries.Count) entries"
@@ -57,11 +64,16 @@ function Set-HostsBlock {
 
 function Remove-HostsBlock {
     $text = Get-HostsText
-    if ($text -notmatch [regex]::Escape($marker)) { Write-Step 'hosts block not present'; return }
-    $pattern = "(?s)\r?\n" + [regex]::Escape($marker) + ".*?(?=\r?\n# |\z)"
-    $new = [regex]::Replace($text, $pattern, '')
-    [IO.File]::WriteAllText($hosts, $new)
-    Write-Step 'hosts: block removed'
+    $removed = 0
+    foreach ($m in $allMarkers) {
+        if ($text -notmatch [regex]::Escape($m)) { continue }
+        $pattern = "(?s)\r?\n" + [regex]::Escape($m) + ".*?(?=\r?\n# |\z)"
+        $text = [regex]::Replace($text, $pattern, '')
+        $removed++
+    }
+    if ($removed -eq 0) { Write-Step 'hosts block not present'; return }
+    [IO.File]::WriteAllText($hosts, $text)
+    Write-Step "hosts: $removed block(s) removed"
 }
 
 # ---------------------------------------------------------------- service

@@ -23,7 +23,7 @@ CANDIDATES = [
     "https://raw.githubusercontent.com/etherized/GenP/main/config.ini",
 ]
 
-UA = "genp-headless/1.0 (+config fetcher)"
+UA = "adobe-patch-audit/1.0 (+config fetcher)"
 
 
 def grab(url: str, timeout: float = 25.0) -> bytes:

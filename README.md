@@ -1,4 +1,4 @@
-# genp-headless
+# adobe-patch-audit
 
 **Audit and apply GenP patch definitions from the command line.** No GUI, no bundled
 executables, no network.
@@ -28,8 +28,8 @@ in [docs/case-acrobat-25.1.md](docs/case-acrobat-25.1.md).
 No dependencies beyond CPython 3.10+.
 
 ```bash
-git clone https://github.com/qweweqwq/genp-headless
-cd genp-headless
+git clone https://github.com/qweweqwq/adobe-patch-audit
+cd adobe-patch-audit
 python fetch_config.py       # pull the patch database into ./config.ini
 ```
 
@@ -155,66 +155,49 @@ only and does not include or redistribute that file.
 
 ## 中文
 
-GenP 补丁库的无 GUI 引擎 —— 审计和打补丁，跑在命令行里。
+GenP 补丁库的�?GUI 引擎 —�?审计和打补丁，跑在命令行里�?
+GenP 是好东西，但它是 AutoIt + 图形界面 + 打包 exe。远程机器、无桌面环境、批量巡检�?CI 里都用不了，而且它只告诉�?打过�?，不告诉�?这个 build 里有几条补丁没打�?�?
+### 为什么需�?scan 而不�?patch
 
-GenP 是好东西，但它是 AutoIt + 图形界面 + 打包 exe。远程机器、无桌面环境、批量巡检、
-CI 里都用不了，而且它只告诉你"打过了"，不告诉你"这个 build 里有几条补丁没打上"。
-
-### 为什么需要 scan 而不是 patch
-
-真实案例见 [docs/case-acrobat-25.1.md](docs/case-acrobat-25.1.md)：一台机器的 Acrobat
-被打了 2/4 条补丁，界面正常但每隔几天掉回试用。原因是许可校验被关掉了，完整性自检没关，
-应用判定自身代码被改 → 许可状态不可信 → 降级。
-
-GUI 工具会说"已修补"（因为匹配到了至少一条），不会告诉你另外两条还是原样。
-
-### 快速开始
-
+真实案例�?[docs/case-acrobat-25.1.md](docs/case-acrobat-25.1.md)：一台机器的 Acrobat
+被打�?2/4 条补丁，界面正常但每隔几天掉回试用。原因是许可校验被关掉了，完整性自检没关�?应用判定自身代码被改 �?许可状态不可信 �?降级�?
+GUI 工具会说"已修�?（因为匹配到了至少一条），不会告诉你另外两条还是原样�?
+### 快速开�?
 ```bash
-git clone https://github.com/qweweqwq/genp-headless
-cd genp-headless
+git clone https://github.com/qweweqwq/adobe-patch-audit
+cd adobe-patch-audit
 
-python fetch_config.py          # 拉取 GenP 的补丁库到 ./config.ini
-python adobe_patch.py scan      # 体检：哪些打了、哪些没打
-python adobe_patch.py apply     # 打补丁（Windows 需管理员）
+python fetch_config.py          # 拉取 GenP 的补丁库�?./config.ini
+python adobe_patch.py scan      # 体检：哪些打了、哪些没�?python adobe_patch.py apply     # 打补丁（Windows 需管理员）
 python adobe_patch.py scan      # 复查
 ```
 
 Windows 上的加固（停 Adobe Genuine Service、关自动更新、封授权端点）：
 
 ```powershell
-# 管理员 PowerShell
+# 管理�?PowerShell
 .\tools\lockdown.ps1
 .\tools\verify.ps1
 .\tools\lockdown.ps1 -Revert    # 撤销
 ```
 
-### 状态含义
-
-| 状态 | 含义 |
+### 状态含�?
+| 状�?| 含义 |
 |---|---|
-| `PATCHED` | 替换后的字节在文件里，已打 |
-| `ORIGINAL` | 原始字节还在，**需要打** |
-| `MISSING` | 两种都不在 —— 这个 build 没有该 pattern，正常 |
-| `SKIPPED` | config 里引用了但 [Patches] 里没有定义 |
+| `PATCHED` | 替换后的字节在文件里，已�?|
+| `ORIGINAL` | 原始字节还在�?*需要打** |
+| `MISSING` | 两种都不�?—�?这个 build 没有�?pattern，正�?|
+| `SKIPPED` | config 里引用了�?[Patches] 里没有定�?|
 
-`MISSING` 不是错误。GenP 的库覆盖很多版本，单个 build 命中一部分是常态。只有 `ORIGINAL`
-意味着动作没做完。
-
+`MISSING` 不是错误。GenP 的库覆盖很多版本，单�?build 命中一部分是常态。只�?`ORIGINAL`
+意味着动作没做完�?
 ### 判定方式
 
-不数 pattern，逐点比对：把替换串套到每个命中位置上，和那里的实际字节比。两个方向都会数错 ——
-通配符盖住改动位置时，打过的文件仍然匹配原 pattern，永远报没打；补丁改写字面字节时，原形
-消失了，永远报 MISSING。
-
+不数 pattern，逐点比对：把替换串套到每个命中位置上，和那里的实际字节比。两个方向都会数�?—�?通配符盖住改动位置时，打过的文件仍然匹配�?pattern，永远报没打；补丁改写字面字节时，原�?消失了，永远�?MISSING�?
 ### 安全设计
 
-- 先备份再写：`<file>.<version>.bak`，已存在则不覆盖（保护更早的原始版本）
-- 校验写入前后文件长度一致
-- 写失败（文件被占用）报明确错误，不静默失败
-- `apply` 写完自动重扫，返回值反映真实状态而不是"我试着写了"
-- 不下载、不执行任何二进制，只读写你指定的文件
-
+- 先备份再写：`<file>.<version>.bak`，已存在则不覆盖（保护更早的原始版本�?- 校验写入前后文件长度一�?- 写失败（文件被占用）报明确错误，不静默失�?- `apply` 写完自动重扫，返回值反映真实状态而不�?我试着写了"
+- 不下载、不执行任何二进制，只读写你指定的文�?
 ### 测试过的环境
 
 | 组件 | 版本 | 结果 |
@@ -224,7 +207,5 @@ Windows 上的加固（停 Adobe Genuine Service、关自动更新、封授权�
 
 ### 许可
 
-MIT，见 [LICENSE](LICENSE)。
-
-补丁定义（`config.ini`）版权属于 [GenP](https://github.com/etherized/GenP) 项目，
-本项目只提供引擎，不包含、不再分发该文件。
+MIT，见 [LICENSE](LICENSE)�?
+补丁定义（`config.ini`）版权属�?[GenP](https://github.com/etherized/GenP) 项目�?本项目只提供引擎，不包含、不再分发该文件�
