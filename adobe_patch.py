@@ -83,7 +83,9 @@ class Pattern:
         return self._rx
 
     def find(self, data: bytes) -> list[int]:
-        return [m.start() for m in re.finditer(self.regex(), data, re.DOTALL)]
+        # lookahead so overlapping sites are not missed
+        rx = b"(?=" + self.regex() + b")"
+        return [m.start() for m in re.finditer(rx, data, re.DOTALL)]
 
     def write(self, buf: bytearray, offset: int) -> None:
         for n, (byte, keep) in enumerate(zip(self.buf, self.mask)):
@@ -96,6 +98,26 @@ class Patch:
     name: str
     original: Pattern
     replacement: Pattern
+
+    def sites(self, data: bytes) -> list[tuple[int, bool]]:
+        """Every place the original shape occurs, with a per-site verdict.
+
+        A site counts as patched when the bytes already equal what the
+        replacement would write. Comparing bytes beats comparing patterns:
+        a replacement can still match the original shape whenever wildcards
+        cover the changed positions, and then pattern counting alone reports
+        a patched file as unpatched forever.
+        """
+        size = self.original.size
+        out: list[tuple[int, bool]] = []
+        for offset in self.original.find(data):
+            current = data[offset:offset + size]
+            if len(current) != size:
+                continue
+            want = bytearray(current)
+            self.replacement.write(want, 0)
+            out.append((offset, bytes(want) == bytes(current)))
+        return out
 
 
 def load_db(path: str) -> tuple[dict[str, Patch], dict[str, list[str]], str]:
@@ -158,10 +180,16 @@ def analyse(path: str, names: list[str], patches: dict[str, Patch]) -> tuple[lis
         if patch is None:
             out.append(Result(path, name, SKIPPED, []))
             continue
-        hits = patch.original.find(data)
-        if hits:
-            out.append(Result(path, name, ORIGINAL, hits))
+        sites = patch.sites(data)
+        if sites:
+            pending = [offset for offset, done in sites if not done]
+            if pending:
+                out.append(Result(path, name, ORIGINAL, pending))
+            else:
+                out.append(Result(path, name, PATCHED, [offset for offset, _ in sites]))
             continue
+        # most patches rewrite literal bytes, so the original shape disappears
+        # once applied - fall back to looking for the replacement itself
         done = patch.replacement.find(data)
         out.append(Result(path, name, PATCHED if done else MISSING, done))
     return out, data
@@ -195,6 +223,13 @@ def apply_file(path: str, names: list[str], patches: dict[str, Patch], dry: bool
             patch.replacement.write(buf, offset)
     if len(buf) != len(data):
         raise RuntimeError(f"size changed while patching {path}")
+
+    bak = backup_path(path)
+    if not os.path.exists(bak):
+        try:
+            shutil.copy2(path, bak)
+        except OSError as exc:
+            raise PermissionError(f"cannot create backup {bak} ({exc})") from exc
 
     try:
         with open(path, "r+b") as fh:
@@ -286,7 +321,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.mode == "list":
         return 0
-    if args.mode == "scan":
+    if args.mode == "scan" or args.dry_run:
         return 2 if found_original else 0
     return 3 if found_original else 0
 
