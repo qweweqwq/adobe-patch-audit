@@ -1,0 +1,12 @@
+# patch database is fetched, never redistributed
+config.ini
+
+# binary backups created by apply
+*.bak
+*.bak.*
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
