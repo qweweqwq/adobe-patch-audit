@@ -1,0 +1,2 @@
+# The Pages document and the downloadable viewer should have identical bytes.
+viewer/index.html text eol=lf
