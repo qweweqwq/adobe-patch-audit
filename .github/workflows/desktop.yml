@@ -1,0 +1,40 @@
+name: Windows desktop
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/desktop.yml'
+  pull_request:
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/desktop.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Test backup and recovery, then compile the native interface
+        shell: powershell
+        run: .\desktop\build.ps1 -Test
+      - name: Check embedded window and application version
+        shell: powershell
+        run: |
+          Add-Type -AssemblyName PresentationFramework
+          $assembly = [Reflection.Assembly]::LoadFile((Resolve-Path 'desktop/bin/AdobePatchAudit.exe').Path)
+          if ($assembly.GetName().Version -ne [version]'0.4.0.0') { throw 'Unexpected build version' }
+          $stream = $assembly.GetManifestResourceStream('Main.xaml')
+          try {
+            $window = [Windows.Markup.XamlReader]::Load($stream)
+            if (!$window.FindName('Rows') -or !$window.FindName('Action')) { throw 'Missing UI controls' }
+            $window.Close()
+          } finally { $stream.Dispose() }

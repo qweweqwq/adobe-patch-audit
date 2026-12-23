@@ -1,0 +1,168 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Adobe Patch Audit"
+    Width="1010" Height="750" MinWidth="790" MinHeight="520" WindowStartupLocation="CenterScreen"
+    FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="14" Foreground="#19233F" Background="#F4F6FA"
+    UseLayoutRounding="True" TextOptions.TextFormattingMode="Display" AllowDrop="True">
+  <Window.Resources>
+    <Style TargetType="Button">
+      <Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="#34405D"/>
+      <Setter Property="Background" Value="White"/><Setter Property="BorderBrush" Value="#DCE1EF"/>
+      <Setter Property="Padding" Value="16,9"/><Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="box" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                CornerRadius="9" BorderThickness="1" Padding="{TemplateBinding Padding}">
+              <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="box" Property="BorderBrush" Value="#8092FF"/><Setter TargetName="box" Property="Opacity" Value="0.9"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="box" Property="BorderBrush" Value="#7895FF"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="box" Property="Opacity" Value="0.72"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="box" Property="Opacity" Value="0.48"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="#4257DF"/><Setter Property="Foreground" Value="White"/>
+      <Setter Property="BorderBrush" Value="#4257DF"/>
+    </Style>
+    <Style x:Key="link" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="#3C50D0"/>
+      <Setter Property="BorderBrush" Value="Transparent"/><Setter Property="Padding" Value="7,5"/>
+    </Style>
+    <Style x:Key="card" TargetType="Border">
+      <Setter Property="BorderThickness" Value="1"/><Setter Property="BorderBrush" Value="#E1E6F0"/>
+      <Setter Property="CornerRadius" Value="15"/><Setter Property="Background" Value="White"/>
+    </Style>
+    <Style x:Key="caption" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="#626E8A"/><Setter Property="FontSize" Value="13"/>
+    </Style>
+    <Style x:Key="title" TargetType="TextBlock">
+      <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontSize" Value="19"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="glyph" TargetType="TextBlock">
+      <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/><Setter Property="FontSize" Value="17"/>
+      <Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Margin" Value="0,0,8,0"/>
+    </Style>
+  </Window.Resources>
+  <Grid Background="#F4F6FA">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Border Background="White" BorderThickness="0,0,0,1" BorderBrush="#E1E6F0" Padding="30,15">
+      <DockPanel Name="Top">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <Button Name="Open"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource glyph}" Text="&#xE8E5;"/><TextBlock Name="OpenText"/></StackPanel></Button>
+          <Button Name="Library" Margin="10,0,0,0"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource glyph}" Text="&#xE81C;"/><TextBlock Name="LibraryText"/></StackPanel></Button>
+          <Border Width="1" Background="#E1E6F0" Margin="18,6,12,6"/>
+          <Button Name="Language" Style="{StaticResource link}"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal">
+          <Viewbox Width="39" Height="39">
+            <Canvas Width="40" Height="40" Name="Logo">
+              <Rectangle Width="40" Height="40" Fill="#4359E5" RadiusX="11" RadiusY="11"/>
+              <Path Data="M8,21 L20,28 32,21 M8,26 L20,33 32,26" Stroke="#D2E1FF" StrokeThickness="2.3" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+              <Path Data="M6,15 L20,7 34,15 20,23Z" Fill="#FFFFFF"/>
+              <Path Data="M15,15 L19,18 25,12" Stroke="#4059E5" StrokeThickness="2.4" StrokeLineJoin="Round"/>
+            </Canvas>
+          </Viewbox>
+          <TextBlock FontSize="21" FontWeight="Bold" VerticalAlignment="Center" Margin="12,0,0,0" Text="Adobe Patch Audit"/>
+          <Border VerticalAlignment="Center" Margin="10,2,0,0" Background="#EEF1FC" CornerRadius="5" Padding="7,3">
+            <TextBlock Text="v0.4.0" FontWeight="SemiBold" Foreground="#506190" FontSize="11"/>
+          </Border>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <ScrollViewer Name="Scroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <StackPanel Name="Body" Margin="30,22,30,12">
+        <Border Name="Hero" CornerRadius="17" Height="215" ClipToBounds="True">
+          <Border.Background>
+            <LinearGradientBrush StartPoint="0,0.35" EndPoint="1,0.8">
+              <GradientStop Color="#172441" Offset="0"/><GradientStop Color="#233873" Offset="0.56"/><GradientStop Color="#3D50BB" Offset="1"/>
+            </LinearGradientBrush>
+          </Border.Background>
+          <Grid>
+            <Viewbox HorizontalAlignment="Right" Width="326" Name="Art">
+              <Canvas Width="340" Height="228" ClipToBounds="True">
+                <Ellipse Width="330" Height="330" Canvas.Left="0" Canvas.Top="-51" Stroke="#225FCAFF" StrokeThickness="1.2"/>
+                <Ellipse Width="260" Height="260" Canvas.Left="35" Canvas.Top="-16" Stroke="#335FCAFF" StrokeDashArray="3 5"/>
+                <Ellipse Width="204" Height="204" Canvas.Left="63" Canvas.Top="12" Fill="#136F96FF"/>
+                <Path Data="M42,60h12 M48,54v12 M265,35h10 M270,30v10 M282,167h10 M287,162v10 M49,174h8 M53,170v8" Stroke="#AECCFF" StrokeThickness="1.7"/>
+                <Ellipse Width="6" Height="6" Canvas.Left="252" Canvas.Top="14" Fill="#9CAEFF"/>
+                <Ellipse Width="6" Height="6" Canvas.Left="62" Canvas.Top="194" Fill="#4FE3C5"/>
+                <Path Data="M80 146 L164 104 L250 146 Q260 151 249 157 L174 198 Q165 203 155 198 L80 157 Q69 151 80 146Z" Fill="#243D95" Stroke="#809BFF" StrokeThickness="1.6"/>
+                <Path Data="M80 125 L164 83 L250 125 Q260 130 249 136 L174 177 Q165 182 155 177 L80 136 Q69 130 80 125Z" Fill="#526DEE" Stroke="#B0CBFF" StrokeThickness="1.6"/>
+                <Path Data="M80 104 L164 62 L250 104 Q260 109 249 115 L174 156 Q165 161 155 156 L80 115 Q69 109 80 104Z" Fill="#9BB9FF" Stroke="#DCEFFF" StrokeThickness="1.6"/>
+                <Path Data="M121 56 L142 41 200 41 Q207 41 207 49 V121 Q207 128 200 128 H129 Q121 128 121 121Z" Fill="#C3D9FF"/>
+                <Path Data="M121 53 L143 31 196 31 Q203 31 203 38 V115 Q203 122 196 122 H128 Q121 122 121 115Z" Fill="White"/>
+                <Path Data="M121 53 L143 31 V49 Q143 53 139 53Z" Fill="#889DFA"/>
+                <Path Data="M139 68 H184 M139 81 H171 M139 94 H159" Stroke="#647EEA" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeThickness="5"/>
+                <Path Data="M202 76 Q220 86 234 86 V107 Q234 133 202 147 Q170 133 170 107 V86 Q184 86 202 76Z" Fill="#117E90" Stroke="#F1FFFF" StrokeThickness="3"/>
+                <Path Data="M202 82 Q218 91 229 91 V106 Q229 128 202 141Z" Fill="#26B5B5"/>
+                <Path Data="M188 109 L198 119 216 100" Stroke="White" StrokeThickness="5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+              </Canvas>
+            </Viewbox>
+            <Grid Margin="29,0,24,0">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="255"/></Grid.ColumnDefinitions>
+              <StackPanel VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal">
+                  <Ellipse Name="Dot" Width="8" Height="8" Fill="#64E4CE" Margin="0,0,8,0"/>
+                  <TextBlock Name="Kicker" FontWeight="SemiBold" Foreground="#CDD9FF" FontSize="13"/>
+                </StackPanel>
+                <TextBlock Name="FileTitle" TextTrimming="CharacterEllipsis" FontWeight="Bold" FontSize="28" Margin="0,6,0,0" Foreground="White"/>
+                <TextBlock Name="Subtitle" Foreground="#D9E4FF" Margin="0,6,0,0" FontSize="14" TextTrimming="CharacterEllipsis"/>
+                <StackPanel Orientation="Horizontal" Margin="0,19,0,0">
+                  <Button Name="Action" Background="White" Foreground="#233C9F" BorderBrush="White" Padding="19,10">
+                    <StackPanel Orientation="Horizontal"><TextBlock Name="ActionGlyph" Style="{StaticResource glyph}"/><TextBlock Name="ActionText"/></StackPanel>
+                  </Button>
+                  <Button Name="Secondary" Foreground="White" Background="#19FFFFFF" BorderBrush="#7094B8FF" Margin="12,0,0,0" Padding="16,10">
+                    <StackPanel Orientation="Horizontal"><TextBlock Name="SecondGlyph" Style="{StaticResource glyph}"/><TextBlock Name="SecondText"/></StackPanel>
+                  </Button>
+                </StackPanel>
+              </StackPanel>
+            </Grid>
+          </Grid>
+        </Border>
+        <Border Name="Facts" Style="{StaticResource card}" Padding="20,13" Margin="0,16,0,0">
+          <StackPanel>
+            <DockPanel>
+              <TextBlock Name="Size" DockPanel.Dock="Right" Style="{StaticResource caption}"/>
+              <TextBlock Name="Signature" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+            <Border Height="1" Margin="0,11,0,9" Background="#E9ECF4"/>
+            <DockPanel>
+              <Button Name="Check" Style="{StaticResource link}" DockPanel.Dock="Right"/>
+              <Button Name="Copy" Style="{StaticResource link}" DockPanel.Dock="Right"/>
+              <TextBlock Text="SHA-256" Foreground="#64708C" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0" FontSize="13"/>
+              <TextBlock Name="Hash" FontFamily="Consolas" FontSize="13" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+            </DockPanel>
+            <DockPanel Name="MatchPanel" Margin="0,10,0,0" Visibility="Collapsed">
+              <TextBlock Name="MatchStatus" DockPanel.Dock="Right" Margin="12,0,0,0" VerticalAlignment="Center"/>
+              <TextBox Name="Input" Padding="7,5" BorderBrush="#CED5ED" FontFamily="Consolas" FontSize="14"/>
+            </DockPanel>
+          </StackPanel>
+        </Border>
+        <DockPanel Margin="1,21,1,12">
+          <Button Name="Location" Style="{StaticResource link}" DockPanel.Dock="Right"/>
+          <TextBlock Name="Section" Style="{StaticResource title}"/>
+        </DockPanel>
+        <Border Name="History" Style="{StaticResource card}">
+          <StackPanel Name="Rows"/>
+        </Border>
+        <TextBlock Name="Hint" Margin="3,11,3,0" TextWrapping="Wrap" Style="{StaticResource caption}"/>
+      </StackPanel>
+    </ScrollViewer>
+    <Border Grid.Row="2" Background="White" Padding="30,11" BorderBrush="#E1E6F0" BorderThickness="0,1,0,0">
+      <DockPanel>
+        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" Margin="12,0,0,0">
+          <ProgressBar Name="Progress" Width="105" Height="5" Margin="0,0,18,0" IsIndeterminate="True" Visibility="Collapsed"/>
+          <TextBlock Style="{StaticResource glyph}" Foreground="#168276" Text="&#xE72E;" FontSize="15"/>
+          <TextBlock Name="Privacy" Style="{StaticResource caption}"/>
+        </StackPanel>
+        <TextBlock Name="Notice" Foreground="#3E517A" FontSize="13" TextTrimming="CharacterEllipsis"/>
+      </DockPanel>
+    </Border>
+  </Grid>
+</Window>
